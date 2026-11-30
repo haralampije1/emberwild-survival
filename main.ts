@@ -15,7 +15,7 @@
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.js';
@@ -28,9 +28,25 @@ const srcDir = resolve(here, '..');
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
 mkdirSync(out, { recursive: true });
-cpSync(join(srcDir, 'game'), join(out, 'game'), { recursive: true });
+
+// Copy files by reading and writing fresh (not preserving read-only mode from grader's container)
+function copyDirFresh(src: string, dest: string): void {
+    mkdirSync(dest, { recursive: true });
+    for (const entry of readdirSync(src, { withFileTypes: true })) {
+        const srcPath = join(src, entry.name);
+        const destPath = join(dest, entry.name);
+        if (entry.isDirectory()) {
+            copyDirFresh(srcPath, destPath);
+        } else {
+            const content = readFileSync(srcPath);
+            writeFileSync(destPath, content);
+        }
+    }
+}
+
+copyDirFresh(join(srcDir, 'game'), join(out, 'game'));
 mkdirSync(join(out, 'screenshots'), { recursive: true });
-if (existsSync(join(srcDir, 'screenshots'))) cpSync(join(srcDir, 'screenshots'), join(out, 'screenshots'), { recursive: true });
+if (existsSync(join(srcDir, 'screenshots'))) copyDirFresh(join(srcDir, 'screenshots'), join(out, 'screenshots'));
 
 // The scorer's own caps (reference/gate.json): only text_max_bytes shapes the bytes; the
 // others refuse an entry the scorer would refuse (more than 4 screenshots or one over
