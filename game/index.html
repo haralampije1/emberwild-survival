@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emberwild Survival</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #0a0a0f; font-family: 'Segoe UI', system-ui, sans-serif; overflow: hidden; }
+        #game-container { position: relative; width: 100vw; height: 100vh; }
+        canvas { display: block; position: absolute; top: 0; left: 0; }
+        #ui-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; }
+        .stat-bar { position: absolute; pointer-events: auto; }
+        #health-bar { top: 16px; left: 16px; width: 200px; height: 20px; }
+        #hunger-bar { top: 42px; left: 16px; width: 200px; height: 16px; }
+        #stamina-bar { top: 64px; left: 16px; width: 200px; height: 12px; }
+        .bar-bg { background: rgba(0,0,0,0.7); border-radius: 8px; border: 2px solid #333; overflow: hidden; }
+        .bar-fill { height: 100%; border-radius: 6px; transition: width 0.3s ease; }
+        .health-fill { background: linear-gradient(90deg, #c00, #f44); }
+        .hunger-fill { background: linear-gradient(90deg, #e80, #ff8); }
+        .stamina-fill { background: linear-gradient(90deg, #08f, #4cf); }
+        .bar-label { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); color: #fff; font-size: 11px; font-weight: 600; text-shadow: 1px 1px 2px #000; pointer-events: none; }
+        #day-night-indicator { top: 16px; right: 16px; width: 140px; height: 40px; background: rgba(0,0,0,0.7); border: 2px solid #333; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 13px; font-weight: 600; }
+        #inventory { bottom: 16px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; pointer-events: auto; }
+        .inv-slot { width: 52px; height: 52px; background: rgba(20,20,30,0.9); border: 2px solid #444; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s; position: relative; }
+        .inv-slot:hover { border-color: #888; transform: scale(1.05); }
+        .inv-slot.selected { border-color: #ffd700; box-shadow: 0 0 12px rgba(255,215,0,0.5); }
+        .inv-icon { width: 32px; height: 32px; image-rendering: pixelated; }
+        .inv-count { position: absolute; bottom: 2px; right: 4px; font-size: 11px; color: #fff; text-shadow: 1px 1px 2px #000; }
+        #crafting-menu { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 380px; background: rgba(15,15,25,0.98); border: 2px solid #555; border-radius: 12px; padding: 16px; z-index: 100; display: none; color: #eee; }
+        #crafting-menu.open { display: block; }
+        .craft-category { margin-bottom: 16px; }
+        .craft-category h4 { color: #ffd700; margin-bottom: 8px; font-size: 14px; border-bottom: 1px solid #444; padding-bottom: 4px; }
+        .craft-item { display: flex; align-items: center; gap: 10px; padding: 8px; background: rgba(0,0,0,0.4); border-radius: 6px; margin-bottom: 6px; cursor: pointer; transition: background 0.15s; }
+        .craft-item:hover { background: rgba(255,215,0,0.15); }
+        .craft-item:has(input:checked) { background: rgba(76,175,80,0.2); border: 1px solid #4caf50; }
+        .craft-icon { width: 36px; height: 36px; image-rendering: pixelated; flex-shrink: 0; }
+        .craft-info { flex: 1; }
+        .craft-name { font-weight: 600; font-size: 13px; }
+        .craft-cost { font-size: 11px; color: #aaa; }
+        .craft-btn { background: #2a7; color: #fff; border: none; padding: 6px 14px; border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 12px; transition: background 0.15s; }
+        .craft-btn:hover { background: #3b8; }
+        .craft-btn:disabled { background: #555; cursor: not-allowed; }
+        #close-crafting { position: absolute; top: 8px; right: 10px; background: none; border: none; color: #888; font-size: 20px; cursor: pointer; }
+        #close-crafting:hover { color: #fff; }
+        #messages { position: absolute; bottom: 80px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; z-index: 50; }
+        .message { background: rgba(0,0,0,0.8); color: #fff; padding: 8px 16px; border-radius: 20px; font-size: 13px; animation: fadeInOut 3s ease forwards; max-width: 400px; text-align: center; }
+        @keyframes fadeInOut { 0% { opacity: 0; transform: translateY(20px); } 15% { opacity: 1; transform: translateY(0); } 85% { opacity: 1; } 100% { opacity: 0; transform: translateY(-20px); } }
+        #help-text { position: absolute; bottom: 16px; right: 16px; color: #666; font-size: 11px; line-height: 1.6; text-align: right; background: rgba(0,0,0,0.5); padding: 8px 12px; border-radius: 6px; }
+        #title-screen { position: absolute; inset: 0; background: radial-gradient(ellipse at center, #1a1a2e 0%, #0a0a0f 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 200; color: #eee; }
+        #title-screen h1 { font-size: 48px; font-weight: 700; background: linear-gradient(180deg, #ffd700, #ff8c00, #e84); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: 0 0 40px rgba(255,215,0,0.3); margin-bottom: 8px; }
+        #title-screen .subtitle { font-size: 16px; color: #888; margin-bottom: 40px; }
+        #start-btn { background: linear-gradient(135deg, #2a7, #3b8); color: #fff; border: none; padding: 16px 48px; font-size: 18px; font-weight: 700; border-radius: 8px; cursor: pointer; transition: transform 0.1s, box-shadow 0.1s; box-shadow: 0 4px 20px rgba(34,170,119,0.4); }
+        #start-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 28px rgba(34,170,119,0.6); }
+        #start-btn:active { transform: translateY(0); }
+        #death-screen { position: absolute; inset: 0; background: rgba(0,0,0,0.9); display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 200; color: #eee; gap: 20px; }
+        #death-screen.open { display: flex; }
+        #death-screen h1 { font-size: 42px; color: #f44; text-shadow: 0 0 20px rgba(255,68,68,0.5); }
+        #death-screen .survival-time { font-size: 18px; color: #aaa; }
+        #restart-btn { background: linear-gradient(135deg, #c44, #e66); color: #fff; border: none; padding: 14px 40px; font-size: 16px; font-weight: 700; border-radius: 8px; cursor: pointer; }
+        #version { position: absolute; bottom: 8px; left: 8px; color: #444; font-size: 10px; }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <canvas id="world-canvas"></canvas>
+        <canvas id="entity-canvas"></canvas>
+        <canvas id="ui-canvas"></canvas>
+        <div id="ui-layer">
+            <div id="health-bar" class="stat-bar">
+                <div class="bar-bg"><div class="bar-fill health-fill" style="width: 100%"></div></div>
+                <span class="bar-label">HEALTH</span>
+            </div>
+            <div id="hunger-bar" class="stat-bar">
+                <div class="bar-bg"><div class="bar-fill hunger-fill" style="width: 100%"></div></div>
+                <span class="bar-label">HUNGER</span>
+            </div>
+            <div id="stamina-bar" class="stat-bar">
+                <div class="bar-bg"><div class="bar-fill stamina-fill" style="width: 100%"></div></div>
+                <span class="bar-label">STAMINA</span>
+            </div>
+            <div id="day-night-indicator">☀ Day 1 • 06:00</div>
+            <div id="inventory"></div>
+            <div id="messages"></div>
+            <div id="help-text">
+                WASD/Arrows: Move • Space: Interact/Gather • E: Inventory • C: Craft • Shift: Sprint
+            </div>
+            <div id="version">v1.0.0</div>
+        </div>
+        <div id="title-screen">
+            <h1>EMBERWILD</h1>
+            <div class="subtitle">A Survival Journey</div>
+            <button id="start-btn">Begin Journey</button>
+        </div>
+        <div id="death-screen">
+            <h1>YOU PERISHED</h1>
+            <div class="survival-time">Survived: <span id="survival-days">0</span> days</div>
+            <button id="restart-btn">Try Again</button>
+        </div>
+        <div id="crafting-menu">
+            <button id="close-crafting">×</button>
+            <div class="craft-category"><h4>Tools</h4></div>
+            <div class="craft-category"><h4>Structures</h4></div>
+            <div class="craft-category"><h4>Consumables</h4></div>
+        </div>
+    </div>
+    <script type="module" src="./src/main.js"></script>
+</body>
+</html>
