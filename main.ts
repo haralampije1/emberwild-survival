@@ -18,13 +18,13 @@
 import { existsSync, mkdirSync, writeFileSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildDossier } from './vendor/makefun-game.js';
+import { buildDossier } from './dist/vendor/makefun-game.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 const here = __dirname;
-// The source files are in the project root (one level up from dist/)
-const srcDir = resolve(here, '..');
+// In the grader container, the repo is at /bot (same level as main.ts), not one level up
+const srcDir = here;
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
 mkdirSync(out, { recursive: true });
