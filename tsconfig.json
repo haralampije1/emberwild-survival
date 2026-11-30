@@ -13,6 +13,6 @@
     "types": ["node"],
     "resolveJsonModule": true
   },
-  "include": ["main.ts", "vendor/makefun-game.ts"],
+  "include": ["vendor/makefun-game.js"],
   "exclude": ["node_modules", "dist"]
 }

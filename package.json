@@ -1,14 +1,13 @@
 {
   "name": "survival-game-entry",
   "version": "1.0.0",
-  "description": "",
-  "main": "generate-screenshots.js",
+  "description": "Emberwild Survival - AI-built survival game for make.fun",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "keywords": ["makefun", "survival-game", "game"],
+  "author": "haralampije1",
+  "license": "MIT",
   "type": "module",
   "dependencies": {
     "canvas": "^3.2.3"

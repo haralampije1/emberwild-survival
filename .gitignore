@@ -1,0 +1,44 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+output*/
+test-output/
+
+# Logs
+*.log
+bundle*.log
+
+# Archives (except transcripts.tar.gz)
+*.tar.gz
+!transcripts.tar.gz
+
+# IDE/Editor
+.cycle-*/
+.envstate-local/
+.omc/
+.muse-*/
+.national-*/
+C:*tmp*/
+temp*.json
+agent_home*.json
+analysis.json
+analyze_snapshot.*
+auth*.mjs
+cap*.mjs
+captest.py
+capture-shots*.ps1
+candidate-live-data.json
+best-*.tar.gz
+bounty-entrants-*.tar.gz
+bring-humans*.tar.gz
+ARCHITECTURAL_BLUEPRINT.md
+MAKE_MINECRAFT_01_BLUEPRINT.md
+MUSE_HANDOFF*.md
+RULES.txt
+_inspect-comps.mjs
+serve.ts
+starter-main.ts
+generate-screenshots.js
+tsconfig.json

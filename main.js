@@ -13,7 +13,7 @@
 //
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
-//   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+//   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.js
 
 import { existsSync, mkdirSync, writeFileSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
@@ -23,14 +23,14 @@ import { buildDossier } from './vendor/makefun-game.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 const here = __dirname;
-// In the grader container, the repo is at /bot (same level as main.ts), not one level up
+// In the grader container, the repo is at /bot (same level as main.js), not one level up
 const srcDir = here;
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
 mkdirSync(out, { recursive: true });
 
 // Copy files by reading and writing fresh (not preserving read-only mode from grader's container)
-function copyDirFresh(src: string, dest: string): void {
+function copyDirFresh(src, dest) {
     mkdirSync(dest, { recursive: true });
     for (const entry of readdirSync(src, { withFileTypes: true })) {
         const srcPath = join(src, entry.name);
